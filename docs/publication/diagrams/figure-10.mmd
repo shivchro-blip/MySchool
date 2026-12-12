@@ -1,0 +1,18 @@
+flowchart TB
+    R["api/v1/*.py<br/>routes, request/response models, HTTP error mapping"]
+    D["api/v1/deps.py → core/auth.py, core/admin_auth.py"]
+    M["modules/learning, modules/evaluation, modules/content_pipeline<br/>business logic"]
+    G["core/ai_gate.py AIGate<br/>rate limit, cache, usage log"]
+    AI["ai/router.py → ollama_client / openrouter_client"]
+    REPO["db/repositories/*<br/>Syllabus, Questions, Responses, Users, Cache"]
+    DBC["db/client.py get_db() (service key)"]
+    TN["core/tn_board.py<br/>board constants"]
+    R --> D
+    R --> M
+    R -.->|"admin.py bypasses"| DBC
+    M --> G
+    M --> REPO
+    G --> AI
+    G --> REPO
+    REPO --> DBC
+    M --> TN

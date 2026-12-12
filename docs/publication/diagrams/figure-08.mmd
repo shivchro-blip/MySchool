@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Cl as API client (no UI exists)
+    participant API as /evaluation/submit
+    participant QR as QuestionsRepository
+    participant EV as evaluation.service
+    participant RR as ResponsesRepository
+    participant AG as AIGate
+    Cl->>API: {question_id, student_answer, attempt_number}
+    API->>EV: evaluate_answer(user)
+    EV->>QR: get_by_id → 404 if missing
+    EV->>EV: _get_validated_context (Chroma 4 results ↔ validated chunks)
+    EV->>RR: create(response row, score null)
+    EV->>AG: call("evaluate", temp 0.1, 1500 tokens)
+    AG-->>EV: JSON text (or 429/503)
+    EV->>EV: parse, clamp marks 0..max in 0.5 steps
+    EV->>RR: update_evaluation(ai_score, ai_feedback, improved_answer)
+    API-->>Cl: EvaluationResponse
+    Cl->>API: POST /evaluation/retry {response_id, new_answer}
+    Note over EV: new response row, attempt_number+1, improve prompt

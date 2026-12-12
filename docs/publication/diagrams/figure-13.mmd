@@ -1,0 +1,121 @@
+erDiagram
+    AUTH_USERS ||--|| USERS : "id (cascade); trigger on_auth_user_created"
+    SUBJECTS ||--o{ CHAPTERS : "subject_id (cascade)"
+    CHAPTERS ||--o{ TOPICS : "chapter_id (cascade)"
+    SUBJECTS ||--o{ CONTENT_CHUNKS : "subject_id (cascade)"
+    CHAPTERS ||--o{ CONTENT_CHUNKS : "chapter_id (cascade)"
+    TOPICS ||--o{ CONTENT_CHUNKS : "topic_id (cascade)"
+    SUBJECTS ||--o{ QUESTIONS : "subject_id (cascade)"
+    CHAPTERS ||--o{ QUESTIONS : "chapter_id (cascade)"
+    TOPICS |o--o{ QUESTIONS : "topic_id (set null)"
+    USERS ||--o{ RESPONSES : "user_id (cascade)"
+    QUESTIONS ||--o{ RESPONSES : "question_id (cascade)"
+    USERS |o--o{ USAGE_LOGS : "user_id (set null)"
+
+    SUBJECTS {
+        uuid id PK
+        text code UK
+        text name
+        text slug UK
+        text class
+        bool is_active
+        timestamptz created_at
+    }
+    CHAPTERS {
+        uuid id PK
+        uuid subject_id FK
+        int number
+        text title
+        text slug UK
+        text content_type
+        bool is_active
+        timestamptz created_at
+    }
+    TOPICS {
+        uuid id PK
+        uuid chapter_id FK
+        text title
+        int order_index
+        bool is_active
+        timestamptz created_at
+    }
+    CONTENT_CHUNKS {
+        uuid id PK
+        uuid topic_id FK
+        uuid chapter_id FK
+        uuid subject_id FK
+        text chunk_type
+        text content
+        text language
+        text embedding_id
+        bool is_validated
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    QUESTIONS {
+        uuid id PK
+        uuid subject_id FK
+        uuid chapter_id FK
+        uuid topic_id FK
+        text question_text
+        int marks
+        text question_type
+        jsonb answer_key
+        jsonb rubric
+        text source
+        bool is_validated
+        bool is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    USERS {
+        uuid id PK
+        text full_name
+        text class_level
+        text school
+        text plan
+        int daily_ai_calls
+        timestamptz last_active_at
+        text age_confirmation
+        timestamptz terms_accepted_at
+        timestamptz privacy_accepted_at
+        textarr subjects
+        bool onboarding_completed
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    RESPONSES {
+        uuid id PK
+        uuid user_id FK
+        uuid question_id FK
+        text student_answer
+        numeric ai_score
+        int max_score
+        jsonb ai_feedback
+        text improved_answer
+        bool is_human_reviewed
+        numeric human_score
+        text human_notes
+        int attempt_number
+        timestamptz created_at
+    }
+    AI_CACHE {
+        uuid id PK
+        text cache_key UK
+        text prompt_type
+        text response_text
+        text model_used
+        int hit_count
+        timestamptz expires_at
+        timestamptz created_at
+    }
+    USAGE_LOGS {
+        uuid id PK
+        uuid user_id FK
+        text action
+        text model_used
+        bool was_cached
+        int tokens_used
+        int duration_ms
+        timestamptz created_at
+    }

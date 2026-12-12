@@ -1,0 +1,16 @@
+flowchart TD
+    A[Open Practice tab] --> B[Lazy-load practice module<br/>practiceRegistry]
+    B --> C[adaptAllQuestions → mcq/reference/written]
+    C --> D{Draft exists?<br/>practice_draft_web_*}
+    D -- yes --> E[Restore answers + position]
+    D -- no --> F[Start fresh]
+    E --> G[Answer questions]
+    F --> G
+    G -->|each change / pagehide| H[writePracticeDraft]
+    G --> I[Review modal: Total / Answered / Unanswered / Needs Fix]
+    I -->|invalid written answers| J[Review Corrections]
+    J --> G
+    I -->|Submit| K[Score MCQ only]
+    K --> L[clear draft]
+    L --> M[append score/total/date to<br/>exam_coach_sessions_slug]
+    M --> N[Results: MCQ review + written vs model answer]

@@ -1,0 +1,12 @@
+flowchart TD
+    A["call(messages, prompt_type, cache_key_content, user_id=None, temperature=0.3, max_tokens=1024)<br/>returns (text, model_used, was_cached)"] --> B{user_id given AND<br/>UsersRepository.is_over_limit}
+    B -- yes --> X["raise RateLimitError → 429"]
+    B -- no --> C["key = sha256(prompt_type:cache_key_content)"]
+    C --> D{"CacheRepository.get(key)<br/>expires_at > now()"}
+    D -- hit --> E["log_usage model_used='cache', was_cached=true"] --> R["return cached text, cached=true"]
+    D -- miss --> F["call_llm_direct()"]
+    F -- exception --> Y["raise AIUnavailableError → 503"]
+    F -- ok --> G["CacheRepository.set (upsert)"]
+    G --> H["UsersRepository.increment_ai_calls<br/>read-then-write"]
+    H --> I["log_usage with duration_ms"]
+    I --> R2["return text, model, cached=false"]

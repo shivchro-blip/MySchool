@@ -1,0 +1,33 @@
+flowchart LR
+    subgraph Student["Student-facing"]
+        FM01[FM-01 Authentication & Consent]
+        FM02[FM-02 Onboarding & Profile]
+        FM03[FM-03 Course Navigation]
+        FM04[FM-04 Rich Learning Content]
+        FM05[FM-05 Ask AI Explanation]
+        FM06[FM-06 Chapter Practice]
+        FM07[FM-07 Final Exam Prep & Paper Viewer]
+        FM08[FM-08 AI Answer Evaluation]
+        FM09[FM-09 Progress & History]
+        FM10[FM-10 Usage & Rate Limiting]
+        FM16[FM-16 Legal, Privacy & Consent Notices]
+        FM17[FM-17 App Shell, Theme & Dashboard]
+    end
+    subgraph Admin["Administration"]
+        FM11[FM-11 Content Validation]
+        FM12[FM-12 Question Management & HTML Import]
+        FM13[FM-13 Human Review of AI Marks]
+        FM14[FM-14 Admin Dashboard & Stats]
+        FM15[FM-15 Content Ingestion Pipeline]
+    end
+    subgraph Platform
+        FM18[FM-18 Health & Monitoring]
+    end
+    FM05 --> FM10
+    FM08 --> FM10
+    FM15 --> FM11
+    FM11 --> FM05
+    FM11 --> FM08
+    FM12 --> FM08
+    FM08 --> FM13
+    FM08 --> FM09

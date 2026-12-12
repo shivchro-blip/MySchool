@@ -1,0 +1,26 @@
+sequenceDiagram
+    actor St as Student
+    participant W as Web SPA
+    participant API as FastAPI
+    participant SR as SyllabusRepository
+    participant LG as learning.service
+    participant AG as AIGate
+    participant CH as Chroma
+    participant LLM as Ollama → OpenRouter
+    St->>W: /plus1/english/prose/the-portrait-of-a-lady/askai
+    W->>W: render LearnRichPage from static registry
+    W->>API: GET /learning/content/the-portrait-of-a-lady
+    API->>SR: get_chapter_by_slug + validated chunks
+    API-->>W: {chapter_id, chunks}
+    St->>W: type question
+    W->>API: POST /learning/explain {chapter_id, question, language:'en'} (Bearer)
+    API->>LG: explain_topic
+    LG->>CH: search_similar(top 5, subject_code)
+    LG->>AG: call("explain", …)
+    AG->>AG: is_over_limit? → 429
+    AG->>AG: ai_cache lookup (sha256)
+    alt cache miss
+        AG->>LLM: chat (temp 0.3, 1024 tokens)
+        AG->>AG: cache.set, increment_ai_calls, log_usage
+    end
+    API-->>W: ExplainResponse

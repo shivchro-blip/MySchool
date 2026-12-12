@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor St as Student
+    participant W as Web SPA (LoginPage)
+    participant SA as Supabase Auth
+    participant API as FastAPI /api/v1
+    participant DB as Supabase DB
+    St->>W: Choose "Sign up", email, password (min 6), age band, consent checkbox
+    W->>SA: POST /auth/v1/signup (apikey header)
+    SA->>DB: insert auth.users → trigger handle_new_user → public.users(plan=free)
+    alt Email confirmation required (no session returned)
+        W-->>St: "Account created. Check your email…"
+        Note over W: recordSignupConsent is NOT called on this path (TD-010)
+    else Session returned
+        W->>W: store exam_coach_token
+        W->>API: PUT /users/me {age_confirmation, terms_accepted_at, privacy_accepted_at}
+        W->>St: navigate('/') → Guard → /onboarding
+    end
+    St->>W: Select class (+1/+2), subjects
+    W->>API: PUT /users/me {class_level, subjects, onboarding_completed:true}
+    API->>DB: update users (service role)
+    W-->>St: Success screen → Dashboard
