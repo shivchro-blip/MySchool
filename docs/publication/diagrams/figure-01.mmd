@@ -1,0 +1,37 @@
+flowchart LR
+    subgraph Users
+        S[Student<br/>browser]
+        SF[Student<br/>Flutter Web app]
+        A[Content admin<br/>browser]
+    end
+
+    subgraph ExamCoach["AI Exam Coach (this repository)"]
+        WEB[Student Web SPA<br/>frontend/web]
+        APP[Flutter Web app<br/>frontend/app]
+        ADM[Admin SPA<br/>frontend/admin]
+        API[FastAPI backend<br/>backend/]
+        CHROMA[(ChromaDB<br/>content/embeddings)]
+    end
+
+    SUPA[(Supabase<br/>Postgres + Auth + PostgREST)]
+    OLL[Ollama<br/>mistral:7b-instruct]
+    OR[OpenRouter API<br/>claude-3-haiku]
+    GOOG[Google OAuth<br/>via Supabase]
+    GA[Google Analytics<br/>gtag.js]
+
+    S --> WEB
+    SF --> APP
+    A --> ADM
+    WEB -->|REST /api/v1| API
+    APP -->|REST /api/v1| API
+    ADM -->|REST /api/v1/admin| API
+    WEB -->|"Auth REST /auth/v1<br/>PostgREST /rest/v1 (deprecated path)"| SUPA
+    APP -->|Auth REST /auth/v1<br/>PostgREST /rest/v1/users fallback| SUPA
+    ADM -->|Auth REST /auth/v1 password grant| SUPA
+    WEB -. OAuth redirect .-> GOOG
+    APP -. OAuth redirect .-> GOOG
+    WEB -->|unconditional page load| GA
+    API -->|service-role key| SUPA
+    API --> CHROMA
+    API -->|HTTP /api/chat| OLL
+    API -->|HTTPS fallback| OR

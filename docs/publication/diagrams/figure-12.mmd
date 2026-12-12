@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant G as AIGate
+    participant R as ai/router.call_llm_direct
+    participant O as Ollama
+    participant OR as OpenRouter
+    G->>R: messages, temperature, max_tokens
+    R->>O: POST /api/chat (120 s)
+    alt success
+        O-->>R: message.content
+        R-->>G: (text, settings.ollama_model)
+    else error / timeout
+        R->>OR: POST chat/completions (60 s)
+        alt success
+            OR-->>R: choices[0].message.content
+            R-->>G: (text, settings.openrouter_model)
+        else error
+            R-->>G: raise RuntimeError("Both Ollama and OpenRouter failed…")
+        end
+    end

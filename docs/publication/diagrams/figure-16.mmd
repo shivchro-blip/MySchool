@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph Host["Ubuntu 22.04 VM (checklist: ≥4 CPU, 32 GB RAM)"]
+        NG[nginx :80]
+        subgraph FS["/var/www/examcoach"]
+            WD[web/ dist]
+            AD[admin/ dist]
+        end
+        subgraph Opt["/opt/examcoach"]
+            REPO[git checkout]
+            VENV[backend/.venv]
+            ENV[backend/.env]
+            CHROMA[(backend/content/embeddings)]
+            OLLM[.ollama/models]
+        end
+        SVC1[[systemd examcoach-backend<br/>uvicorn 127.0.0.1:8000 ×2 workers<br/>User=ubuntu]]
+        SVC2[[systemd ollama<br/>127.0.0.1:11434]]
+    end
+    NG -->|/| WD
+    NG -->|/admin/| AD
+    NG -->|/api/ , /health| SVC1
+    SVC1 --> SVC2
+    SVC1 --> CHROMA
+    SVC1 -->|HTTPS| SUPA[(Supabase)]
+    SVC1 -->|HTTPS| ORT[OpenRouter]

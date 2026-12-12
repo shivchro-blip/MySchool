@@ -1,0 +1,10 @@
+{
+  "name": "master-design-document-publication",
+  "private": true,
+  "description": "Builds Final_Professional_Document.docx/.pdf from docs/MASTER_DESIGN_DOCUMENT.md",
+  "dependencies": {
+    "docx": "9.16.2",
+    "marked": "18.4.1",
+    "mermaid": "11.17.2"
+  }
+}

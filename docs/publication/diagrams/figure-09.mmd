@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph Browser
+        WEB["Student Web SPA<br/>React 18 + Vite 8<br/>static content bundled"]
+        ADMIN["Admin SPA<br/>React 18 + Vite 8"]
+        FLW["Flutter Web app<br/>go_router + provider<br/>assets bundled"]
+    end
+    subgraph Server["Ubuntu host (deploy/ templates)"]
+        NGX["nginx :80<br/>/ → web dist<br/>/admin/ → admin dist<br/>/api/, /health → :8000"]
+        UV["uvicorn main:app<br/>127.0.0.1:8000, 2 workers<br/>systemd examcoach-backend"]
+        OLL["Ollama :11434<br/>systemd ollama"]
+        CHR[("ChromaDB PersistentClient<br/>./content/embeddings (relative to CWD)")]
+        ST["sentence-transformers<br/>all-MiniLM-L6-v2 (in-process)"]
+    end
+    SUPA[("Supabase cloud<br/>Postgres + Auth + PostgREST")]
+    ORT["OpenRouter"]
+    WEB --> NGX
+    ADMIN --> NGX
+    FLW -->|"API_BASE_URL (default https://api.yadhum.net/api/v1)"| UV
+    NGX --> UV
+    UV --> CHR
+    UV --> ST
+    UV --> OLL
+    UV --> ORT
+    UV --> SUPA
+    WEB --> SUPA
+    ADMIN --> SUPA
+    FLW --> SUPA

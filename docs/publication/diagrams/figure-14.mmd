@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph Untrusted["Untrusted: browsers / Flutter Web"]
+        C1[Student clients<br/>hold anon key + user JWT]
+        C2[Admin client<br/>holds anon key + admin JWT]
+    end
+    subgraph Edge["nginx :80 (template)"]
+        N[reverse proxy<br/>no TLS configured]
+    end
+    subgraph App["Backend host"]
+        F[FastAPI<br/>holds SERVICE KEY + OpenRouter key]
+        O[Ollama 127.0.0.1]
+        V[(Chroma files)]
+    end
+    subgraph SaaS
+        SB[(Supabase<br/>RLS for anon/JWT paths)]
+        OR[OpenRouter]
+    end
+    C1 --> N --> F
+    C2 --> N
+    C1 -->|anon key + JWT| SB
+    C2 -->|password grant| SB
+    F -->|service role: bypasses RLS| SB
+    F --> O
+    F --> OR
+    F --> V

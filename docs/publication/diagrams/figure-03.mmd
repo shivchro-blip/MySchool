@@ -1,0 +1,6 @@
+flowchart LR
+    PDF[Textbook PDF<br/>source/textbooks — not in repo] -->|scripts/pdf_extract.py<br/>pdfplumber| JSON[Structured JSON<br/>content/structured]
+    JSON -->|scripts/chunk_embed.py<br/>or /admin/pipeline/trigger| EMB[embed_chunks<br/>all-MiniLM-L6-v2]
+    EMB --> CH[(Chroma collection exam_coach<br/>backend/content/embeddings)]
+    JSON -->|load_chunks_to_db / scripts/seed_db.py| DB[(content_chunks<br/>is_validated=false)]
+    DB -->|Admin validate| VAL[(content_chunks<br/>is_validated=true)]

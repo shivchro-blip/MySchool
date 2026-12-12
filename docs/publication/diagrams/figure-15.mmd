@@ -1,0 +1,5 @@
+flowchart LR
+    T["Triggers: push main/develop; PR → main"] --> B["backend-tests<br/>Python 3.11"]
+    T --> W["frontend-lint<br/>Node 20: npm ci + npm run build (web)"]
+    B --> E["e2e-tests<br/>Playwright chromium"]
+    W --> E

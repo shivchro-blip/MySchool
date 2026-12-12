@@ -1,0 +1,20 @@
+sequenceDiagram
+    actor St as Student
+    participant C as Client (web / Flutter web)
+    participant SA as Supabase Auth
+    participant G as Google
+    participant API as FastAPI
+    St->>C: "Continue with Google"
+    C->>SA: redirect /auth/v1/authorize?provider=google&redirect_to=origin/auth/callback
+    SA->>G: OAuth consent
+    G-->>SA: code
+    SA-->>C: redirect /auth/callback#access_token=…
+    C->>C: parse hash, store token
+    C->>API: GET /users/me
+    alt 200 (profile auto-created by trigger)
+        C-->>St: onboarding_completed ? Home : /onboarding
+        Note over C: consent form skipped → no consent timestamps (TD-010) [I]
+    else 404
+        C-->>St: consent form (age band)
+        C->>SA: POST /rest/v1/users (direct PostgREST, deprecated createUserProfile)
+    end
